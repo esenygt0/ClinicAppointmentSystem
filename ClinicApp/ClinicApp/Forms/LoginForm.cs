@@ -1,9 +1,9 @@
-﻿using ClinicApp.Data;
-using ClinicApp.Helpers;
-using MySql.Data.MySqlClient;
-using System;
+﻿using System;
 using System.Data;
 using System.Windows.Forms;
+using MySql.Data.MySqlClient;
+using ClinicApp.Data;
+using ClinicApp.Helpers;
 
 namespace ClinicApp.Forms
 {
@@ -12,6 +12,7 @@ namespace ClinicApp.Forms
         public LoginForm()
         {
             InitializeComponent();
+            txtPassword.UseSystemPasswordChar = true; // Şifreyi yıldızlı gösterir
         }
 
         private void btnLogin_Click(object sender, EventArgs e)
@@ -19,36 +20,38 @@ namespace ClinicApp.Forms
             string username = txtUsername.Text.Trim();
             string password = txtPassword.Text;
 
-            if (username == "" || password == "")
+            if (string.IsNullOrEmpty(username) || string.IsNullOrEmpty(password))
             {
-                MessageBox.Show("Kullanıcı adı ve şifre boş olamaz.");
+                MessageBox.Show("Lütfen kullanıcı adı ve şifrenizi giriniz.", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
             try
             {
-                DataTable result = DbHelper.ExecuteQuery(
-                    "SELECT id, full_name, role FROM users WHERE username=@u AND password_hash=@p",
-                    new MySqlParameter("@u", username),
-                    new MySqlParameter("@p", PasswordHasher.Hash(password)));
+                string hashedPassword = PasswordHasher.Hash(password);
+                string sql = "SELECT id, full_name, role FROM users WHERE username=@user AND password_hash=@pass";
+                DataTable dt = DbHelper.ExecuteQuery(sql,
+                    new MySqlParameter("@user", username),
+                    new MySqlParameter("@pass", hashedPassword));
 
-                if (result.Rows.Count == 1)
+                if (dt.Rows.Count > 0)
                 {
-                    Session.UserId = Convert.ToInt32(result.Rows[0]["id"]);
-                    Session.FullName = result.Rows[0]["full_name"].ToString() ?? "";
-                    Session.Role = result.Rows[0]["role"].ToString() ?? "";
+                    Session.UserId = Convert.ToInt32(dt.Rows[0]["id"]);
+                    Session.FullName = dt.Rows[0]["full_name"].ToString()!;
+                    Session.Role = dt.Rows[0]["role"].ToString()!;
 
-                    MessageBox.Show("Hoş geldin, " + Session.FullName);
-                    // Sonraki adımda burada MainForm açılacak
+                    MainForm main = new MainForm();
+                    main.Show();
+                    this.Hide();
                 }
                 else
                 {
-                    MessageBox.Show("Kullanıcı adı veya şifre hatalı.");
+                    MessageBox.Show("Hatalı kullanıcı adı veya şifre!", "Giriş Başarısız", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Veritabanı hatası: " + ex.Message);
+                MessageBox.Show("Veritabanı bağlantı hatası: " + ex.Message, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
     }

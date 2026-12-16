@@ -1,0 +1,69 @@
+﻿using System;
+using System.Data;
+using MySql.Data.MySqlClient;
+using ClinicApp.Models;
+
+namespace ClinicApp.Data
+{
+    public class AppointmentRepository
+    {
+        public DataTable GetAll()
+        {
+            string sql = @"SELECT a.id AS 'ID', p.full_name AS 'Hasta', u.full_name AS 'Doktor', 
+                                  dep.name AS 'Bölüm', a.appointment_date AS 'Tarih', 
+                                  a.appointment_time AS 'Saat', a.status AS 'Durum', a.notes AS 'Not'
+                           FROM appointments a
+                           JOIN patients p ON a.patient_id = p.id
+                           JOIN doctors d ON a.doctor_id = d.id
+                           JOIN users u ON d.user_id = u.id
+                           JOIN departments dep ON d.department_id = dep.id
+                           ORDER BY a.appointment_date DESC, a.appointment_time ASC";
+            return DbHelper.ExecuteQuery(sql);
+        }
+
+        public void Add(Appointment app)
+        {
+            // Veritabanında (doctor_id, appointment_date, appointment_time) UNIQUE tanımlı.
+            // Yine de önceden kontrol edip kullanıcıya Türkçe anlaşılır uyarı verelim:
+            string checkSql = @"SELECT COUNT(*) FROM appointments 
+                                WHERE doctor_id=@did AND appointment_date=@date AND appointment_time=@time AND status != 'Cancelled'";
+            int count = Convert.ToInt32(DbHelper.ExecuteScalar(checkSql,
+                new MySqlParameter("@did", app.DoctorId),
+                new MySqlParameter("@date", app.AppointmentDate.ToString("yyyy-MM-dd")),
+                new MySqlParameter("@time", app.AppointmentTime)));
+
+            if (count > 0)
+                throw new Exception("Seçilen doktorun bu tarih ve saatte zaten bir randevusu var!");
+
+            string sql = @"INSERT INTO appointments (patient_id, doctor_id, appointment_date, appointment_time, status, notes) 
+                           VALUES (@pid, @did, @date, @time, 'Scheduled', @notes)";
+            DbHelper.ExecuteNonQuery(sql,
+                new MySqlParameter("@pid", app.PatientId),
+                new MySqlParameter("@did", app.DoctorId),
+                new MySqlParameter("@date", app.AppointmentDate.ToString("yyyy-MM-dd")),
+                new MySqlParameter("@time", app.AppointmentTime),
+                new MySqlParameter("@notes", app.Notes));
+        }
+
+        public void UpdateStatus(int appointmentId, string status)
+        {
+            DbHelper.ExecuteNonQuery("UPDATE appointments SET status=@st WHERE id=@id",
+                new MySqlParameter("@st", status),
+                new MySqlParameter("@id", appointmentId));
+        }
+
+        public void SaveMedicalRecord(MedicalRecord rec)
+        {
+            string sql = @"INSERT INTO medical_records (appointment_id, diagnosis, prescription, doctor_notes) 
+                           VALUES (@aid, @diag, @presc, @notes)
+                           ON DUPLICATE KEY UPDATE diagnosis=@diag, prescription=@presc, doctor_notes=@notes";
+            DbHelper.ExecuteNonQuery(sql,
+                new MySqlParameter("@aid", rec.AppointmentId),
+                new MySqlParameter("@diag", rec.Diagnosis),
+                new MySqlParameter("@presc", rec.Prescription),
+                new MySqlParameter("@notes", rec.DoctorNotes));
+
+            UpdateStatus(rec.AppointmentId, "Completed");
+        }
+    }
+}
