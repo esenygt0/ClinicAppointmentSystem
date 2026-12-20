@@ -18,14 +18,15 @@
         private void InitializeComponent()
         {
             SuspendLayout();
-            //
+            // 
             // PatientPanelForm
-            //
+            // 
             AutoScaleDimensions = new SizeF(7F, 17F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(1000, 640);
             Name = "PatientPanelForm";
             Text = "Hasta Paneli";
+            Load += PatientPanelForm_Load;
             ResumeLayout(false);
         }
 

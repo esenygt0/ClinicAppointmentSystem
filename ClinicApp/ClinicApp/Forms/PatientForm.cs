@@ -70,10 +70,16 @@ namespace ClinicApp.Forms
             {
                 Location = new Point(355, 50),
                 Size = new Size(540, 445),
+                Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right,
                 ReadOnly = true,
                 AllowUserToAddRows = false,
                 SelectionMode = DataGridViewSelectionMode.FullRowSelect,
-                AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill
+                AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.AllCells,
+                DefaultCellStyle = new DataGridViewCellStyle { WrapMode = DataGridViewTriState.True },
+                AllowUserToResizeColumns = true,
+                AllowUserToResizeRows = true,
+                AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.DisplayedCells,
+                ScrollBars = ScrollBars.Both
             };
             dgv.CellClick += Dgv_CellClick;
 

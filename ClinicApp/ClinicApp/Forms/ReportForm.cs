@@ -43,9 +43,17 @@ namespace ClinicApp.Forms
             {
                 Location = new Point(15, 150),
                 Size = new Size(880, 345),
+                Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right,
                 ReadOnly = true,
                 AllowUserToAddRows = false,
-                AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill
+                AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.AllCells,
+                AllowUserToResizeColumns = true,
+                AllowUserToResizeRows = true,
+                AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.DisplayedCells,
+                ScrollBars = ScrollBars.Both,
+
+
+                DefaultCellStyle = new DataGridViewCellStyle { WrapMode = DataGridViewTriState.True }
             };
 
             this.Controls.AddRange(new Control[] { lblTotalPatients, lblTotalDoctors, lblTotalApps, btnExport, dgvReport });
@@ -74,14 +82,17 @@ namespace ClinicApp.Forms
                 lblTotalApps.Text = "Toplam Randevu: " + DbHelper.ExecuteScalar("SELECT COUNT(*) FROM appointments");
 
                 string sql = @"SELECT dep.name AS 'Poliklinik', 
-                                      COUNT(a.id) AS 'Toplam Randevu',
-                                      SUM(CASE WHEN a.status='Completed' THEN 1 ELSE 0 END) AS 'Tamamlanan',
-                                      SUM(CASE WHEN a.status='Scheduled' THEN 1 ELSE 0 END) AS 'Bekleyen',
-                                      SUM(CASE WHEN a.status='Cancelled' THEN 1 ELSE 0 END) AS 'İptal'
-                               FROM departments dep
-                               LEFT JOIN doctors d ON d.department_id = dep.id
-                               LEFT JOIN appointments a ON a.doctor_id = d.id
-                               GROUP BY dep.id, dep.name";
+                      IFNULL(u.full_name, 'Doktor Atanmamış') AS 'Doktor',
+                      COUNT(a.id) AS 'Toplam Randevu',
+                      SUM(CASE WHEN a.status='Completed' THEN 1 ELSE 0 END) AS 'Tamamlanan',
+                      SUM(CASE WHEN a.status='Scheduled' THEN 1 ELSE 0 END) AS 'Bekleyen',
+                      SUM(CASE WHEN a.status='Cancelled' THEN 1 ELSE 0 END) AS 'İptal'
+               FROM departments dep
+               LEFT JOIN doctors d ON d.department_id = dep.id
+               LEFT JOIN users u ON d.user_id = u.id
+               LEFT JOIN appointments a ON a.doctor_id = d.id
+               GROUP BY dep.id, dep.name, d.id, u.full_name
+               ORDER BY dep.name ASC, u.full_name ASC";
                 dgvReport.DataSource = DbHelper.ExecuteQuery(sql);
             }
             catch (Exception ex) { MessageBox.Show("Rapor hatası: " + ex.Message); }

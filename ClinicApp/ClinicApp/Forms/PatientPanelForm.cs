@@ -6,6 +6,7 @@ using System.Windows.Forms;
 using ClinicApp.Data;
 using ClinicApp.Helpers;
 using ClinicApp.Models;
+using System.Drawing.Printing;
 
 namespace ClinicApp.Forms
 {
@@ -155,27 +156,24 @@ namespace ClinicApp.Forms
 
         private void BuildMyAppointmentsTab(TabPage tab)
         {
-            dgvMy = new DataGridView
+            // Alt kısımda sabit duracak buton paneli
+            Panel pnlBottom = new Panel
             {
-                Location = new Point(15, 15),
-                Size = new Size(950, 420),
-                Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right | AnchorStyles.Bottom,
-                ReadOnly = true,
-                AllowUserToAddRows = false,
-                SelectionMode = DataGridViewSelectionMode.FullRowSelect,
-                MultiSelect = false,
-                AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill
+                Dock = DockStyle.Bottom,
+                Height = 60,
+                BackColor = Color.WhiteSmoke,
+                Padding = new Padding(15, 10, 15, 10)
             };
 
             Button btnCancel = new Button
             {
                 Text = "Seçili Randevuyu İptal Et",
-                Location = new Point(15, 450),
                 Size = new Size(230, 40),
-                Anchor = AnchorStyles.Bottom | AnchorStyles.Left,
+                Location = new Point(15, 10),
                 FlatStyle = FlatStyle.Flat,
                 BackColor = Color.IndianRed,
                 ForeColor = Color.White,
+                Font = new Font("Segoe UI", 9.5f, FontStyle.Bold),
                 Cursor = Cursors.Hand
             };
             btnCancel.FlatAppearance.BorderSize = 0;
@@ -184,13 +182,45 @@ namespace ClinicApp.Forms
             Button btnRefresh = new Button
             {
                 Text = "Yenile",
-                Location = new Point(260, 450),
                 Size = new Size(120, 40),
-                Anchor = AnchorStyles.Bottom | AnchorStyles.Left
+                Location = new Point(260, 10),
+                Cursor = Cursors.Hand
             };
             btnRefresh.Click += (s, e) => LoadMyAppointments();
 
-            tab.Controls.AddRange(new Control[] { dgvMy, btnCancel, btnRefresh });
+            Button btnPrescriptionPdf = new Button
+            {
+                Text = "Reçeteyi PDF Al",
+                Size = new Size(190, 40),
+                Location = new Point(395, 10),
+                FlatStyle = FlatStyle.Flat,
+                BackColor = Color.SteelBlue,
+                ForeColor = Color.White,
+                Font = new Font("Segoe UI", 9.5f, FontStyle.Bold),
+                Cursor = Cursors.Hand
+            };
+            btnPrescriptionPdf.FlatAppearance.BorderSize = 0;
+            btnPrescriptionPdf.Click += BtnPrescriptionPdf_Click;
+            pnlBottom.Controls.Add(btnPrescriptionPdf);
+
+            pnlBottom.Controls.Add(btnCancel);
+            pnlBottom.Controls.Add(btnRefresh);
+
+            // Tablo, üstte kalan tüm alanı otomatik doldurur
+            dgvMy = new DataGridView
+            {
+                Dock = DockStyle.Fill,
+                ReadOnly = true,
+                AllowUserToAddRows = false,
+                SelectionMode = DataGridViewSelectionMode.FullRowSelect,
+                MultiSelect = false,
+                AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill
+            };
+
+            // Önce tablo, sonra alt panel eklenmeli (veya tablo öne getirilmeli)
+            tab.Controls.Add(dgvMy);
+            tab.Controls.Add(pnlBottom);
+            dgvMy.BringToFront();
         }
 
         // ---------------- Veri yükleme ----------------
@@ -324,6 +354,93 @@ namespace ClinicApp.Forms
         {
             id = 0;
             return combo.SelectedValue != null && int.TryParse(combo.SelectedValue.ToString(), out id);
+        }
+
+        private void PatientPanelForm_Load(object sender, EventArgs e)
+        {
+
+        }
+        private void BtnPrescriptionPdf_Click(object? sender, EventArgs e)
+        {
+            if (dgvMy.CurrentRow == null)
+            {
+                MessageBox.Show("Lütfen reçetesini almak istediğiniz randevuyu seçiniz.", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            var row = dgvMy.CurrentRow;
+            string durum = row.Cells["Durum"].Value?.ToString() ?? "";
+            string tani = row.Cells["Tanı"].Value?.ToString() ?? "";
+            string recete = row.Cells["Reçete"].Value?.ToString() ?? "";
+
+            if (durum != "Completed" || string.IsNullOrWhiteSpace(recete))
+            {
+                MessageBox.Show("Bu randevu için henüz reçete yazılmamış.", "Bilgi", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            // Rastgele Reçete Numarası (Örn: REC-2026-482917)
+            string receteNo = $"REC-{DateTime.Now.Year}-{new Random().Next(100000, 999999)}";
+            string bolum = row.Cells["Bölüm"].Value?.ToString() ?? "";
+            string doktor = row.Cells["Doktor"].Value?.ToString() ?? "";
+            string tarih = Convert.ToDateTime(row.Cells["Tarih"].Value).ToString("dd.MM.yyyy");
+            string saat = row.Cells["Saat"].Value?.ToString() ?? "";
+
+            using SaveFileDialog sfd = new SaveFileDialog
+            {
+                Filter = "PDF Dosyası (*.pdf)|*.pdf",
+                FileName = $"Recete_{receteNo}.pdf"
+            };
+
+            if (sfd.ShowDialog() != DialogResult.OK) return;
+
+            try
+            {
+                PrintDocument pd = new PrintDocument();
+                pd.PrinterSettings.PrinterName = "Microsoft Print to PDF";
+                pd.PrinterSettings.PrintToFile = true;
+                pd.PrinterSettings.PrintFileName = sfd.FileName;
+
+                pd.PrintPage += (s, ev) =>
+                {
+                    Graphics g = ev.Graphics!;
+                    Font titleFont = new Font("Segoe UI", 18, FontStyle.Bold);
+                    Font boldFont = new Font("Segoe UI", 11, FontStyle.Bold);
+                    Font normalFont = new Font("Segoe UI", 11, FontStyle.Regular);
+                    float y = 60;
+
+                    g.DrawString("KLİNİK RANDEVU SİSTEMİ - E-REÇETE", titleFont, Brushes.DarkSlateBlue, 60, y);
+                    y += 45;
+                    g.DrawLine(new Pen(Color.DarkSlateBlue, 2), 60, y, 760, y);
+                    y += 25;
+
+                    g.DrawString($"Reçete No: {receteNo}", boldFont, Brushes.DarkRed, 60, y);
+                    g.DrawString($"Düzenlenme: {DateTime.Now:dd.MM.yyyy HH:mm}", normalFont, Brushes.Black, 480, y);
+                    y += 40;
+
+                    g.DrawString($"Hasta Adı: {Session.FullName}", normalFont, Brushes.Black, 60, y); y += 28;
+                    g.DrawString($"Poliklinik / Bölüm: {bolum}", normalFont, Brushes.Black, 60, y); y += 28;
+                    g.DrawString($"Doktor: {doktor}", normalFont, Brushes.Black, 60, y); y += 28;
+                    g.DrawString($"Randevu Tarih / Saat: {tarih} - {saat}", normalFont, Brushes.Black, 60, y); y += 45;
+
+                    g.DrawString("Tanı (Diagnosis):", boldFont, Brushes.Black, 60, y); y += 25;
+                    g.DrawString(tani, normalFont, Brushes.Black, new RectangleF(60, y, 700, 80)); y += 90;
+
+                    g.DrawString("Reçete / İlaçlar:", boldFont, Brushes.Black, 60, y); y += 25;
+                    g.DrawString(recete, normalFont, Brushes.Black, new RectangleF(60, y, 700, 200)); y += 220;
+
+                    g.DrawLine(Pens.Gray, 60, y, 760, y);
+                    y += 15;
+                    g.DrawString("Bu belge sistem tarafından elektronik olarak oluşturulmuştur.", new Font("Segoe UI", 9, FontStyle.Italic), Brushes.Gray, 60, y);
+                };
+
+                pd.Print();
+                MessageBox.Show($"Reçete PDF olarak kaydedildi!\nReçete No: {receteNo}", "Başarılı", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("PDF oluşturulurken hata oluştu: " + ex.Message, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
         }
     }
 }

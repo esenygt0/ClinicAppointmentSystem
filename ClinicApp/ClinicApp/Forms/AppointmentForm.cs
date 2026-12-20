@@ -63,11 +63,15 @@ namespace ClinicApp.Forms
             dgv = new DataGridView
             {
                 Location = new Point(355, 22),
-                Size = new Size(540, 473),
+                Size = new Size(this.ClientSize.Width - 375, this.ClientSize.Height - 40),
+                Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right,
                 ReadOnly = true,
                 AllowUserToAddRows = false,
+                AllowUserToResizeColumns = true,
+                AllowUserToResizeRows = true,
                 SelectionMode = DataGridViewSelectionMode.FullRowSelect,
-                AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill
+                AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.DisplayedCells,
+                ScrollBars = ScrollBars.Both
             };
 
             this.Controls.AddRange(new Control[] { grp, dgv });
