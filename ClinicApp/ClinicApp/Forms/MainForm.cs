@@ -92,6 +92,7 @@ namespace ClinicApp.Forms
             Button btn = new Button
             {
                 Name = name,
+                UseMnemonic = false,   // "Doktor & Bölüm" yazısındaki & görünsün
                 Text = "  " + text,
                 Dock = DockStyle.Top,
                 Height = 52,

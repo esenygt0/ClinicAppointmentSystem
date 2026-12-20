@@ -2,6 +2,7 @@
 using System.Drawing;
 using System.Windows.Forms;
 using ClinicApp.Data;
+using ClinicApp.Helpers;
 using ClinicApp.Models;
 
 namespace ClinicApp.Forms
@@ -20,6 +21,7 @@ namespace ClinicApp.Forms
         {
             InitializeComponent();
             BuildUI();
+            UiStyle.Apply(this);
             LoadData();
         }
 

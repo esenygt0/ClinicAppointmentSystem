@@ -32,6 +32,7 @@ namespace ClinicApp.Forms
         {
             InitializeComponent();
             BuildUI();
+            UiStyle.Apply(this);
             LoadDepartments();
             LoadMyAppointments();
         }

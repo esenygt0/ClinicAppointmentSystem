@@ -1,43 +1,79 @@
-# Klinik Randevu ve Hasta Takip Sistemi
+# Clinic Appointment and Patient Tracking System
 
-Visual Programming dersi dönem projesi. C# Windows Forms (.NET 9) ve MySQL ile yazılmış, MHRS benzeri bir klinik randevu sistemidir.
+A Windows desktop application for managing a clinic, similar in spirit to Turkey's MHRS appointment system. Patients create their own accounts and book appointments online, while doctors and staff manage patients, appointments and examinations from a separate login.
 
-## Özellikler
+Developed as the term project for the **Visual Programming** course (C#, Windows Forms, MySQL).
 
-- **Hasta Girişi:** Hastalar kendi hesabını oluşturur ("Kayıt Ol"), giriş yapar, doktor ve saat seçerek randevu alır, randevularını görür ve iptal eder. Muayene sonucu (tanı ve reçete) "Randevularım" sekmesinde görünür.
-- **Doktor / Personel Girişi:** Admin, Sekreter ve Doktor rolleri ayrı bir sekmeden giriş yapar.
-  - Admin: tüm menüler (hasta, doktor ve bölüm yönetimi, randevu, muayene, rapor)
-  - Sekreter: hasta, doktor ve bölüm, randevu, rapor
-  - Doktor: randevu, muayene ekranı (yalnızca kendi hastaları), rapor
-- Aynı doktor sistemde hasta da olabilir: personel hesabı ile hasta hesabı ayrı tablolarda tutulur.
-- Aynı doktor için aynı gün ve saatte çift randevu engellenir.
-- Raporlar ekranından CSV çıktısı alınabilir.
+> **Note:** The user interface is in Turkish. The code, database and this document are in English.
 
-## Kurulum
+## Features
 
-1. **XAMPP** kurun, Control Panel'den **Apache** ve **MySQL**'i başlatın.
-2. `http://localhost/phpmyadmin` adresinde `clinic_db` adlı boş bir veritabanı oluşturun (sıralama: `utf8mb4_turkish_ci` veya `utf8mb4_uca1400_turkish_ai_ci`).
-3. `clinic_db` seçiliyken **İçe Aktar** sekmesinden `database/clinic_db.sql` dosyasını yükleyin.
-   - Veritabanını daha önce eski dosyayla kurduysanız, bunun yerine `database/migration_hasta_girisi.sql` dosyasını bir kez içe aktarın.
-4. `ClinicApp/ClinicApp.sln` dosyasını Visual Studio ile açıp `F5` ile çalıştırın.
+**Patient login**
+- Self-service registration ("Hasta olarak kayıt olun") with ID number, personal details, username and password
+- Book an appointment by choosing a department, a doctor and a date. Only the free time slots of that doctor are listed
+- View your own appointments, cancel upcoming ones, and read the diagnosis and prescription after an examination
 
-Bağlantı ayarı `ClinicApp/ClinicApp/Data/DbHelper.cs` içindedir (varsayılan XAMPP: kullanıcı `root`, şifre boş).
+**Doctor / staff login (separate tab)**
+- Three roles with role-based menus:
 
-## Varsayılan giriş bilgileri
+| Role | Available screens |
+|---|---|
+| Admin | Patients, Doctors and Departments, Appointments, Examination, Reports |
+| Secretary | Patients, Doctors and Departments, Appointments, Reports |
+| Doctor | Appointments, Examination (only their own patients), Reports |
 
-| Rol | Sekme | Kullanıcı adı | Şifre |
+- Patient records: add, update, delete and search by name or ID number
+- Doctor and department management (creating a doctor also creates the login account)
+- Examination screen: the doctor records a diagnosis, prescription and notes, which completes the appointment
+- Reports: totals for patients, doctors and appointments, with CSV export
+
+**Other**
+- Double booking is prevented: a doctor cannot have two appointments at the same date and time
+- Doctor accounts and patient accounts are stored separately, so a doctor can also be a patient with a different account
+- Passwords are stored as SHA-256 hashes, never as plain text
+- Database queries that use user input are parameterized to prevent SQL injection
+
+## Technology
+
+- C# on .NET 9, Windows Forms
+- MySQL / MariaDB (XAMPP) with the `MySql.Data` driver
+- Visual Studio 2022 or later
+
+## Setup
+
+1. Install **XAMPP** and start **Apache** and **MySQL** from the XAMPP Control Panel.
+2. Open `http://localhost/phpmyadmin` and create an empty database named `clinic_db` (collation `utf8mb4_turkish_ci` or any Turkish collation).
+3. Select `clinic_db`, open the **Import** tab and import `database/clinic_db.sql`.
+   - If you created the database earlier with an older version of this file, import `database/migration_hasta_girisi.sql` once instead. It adds the patient login columns and is safe to run again.
+4. Open `ClinicApp/ClinicApp.sln` in Visual Studio and press `F5`.
+
+The connection settings are in `ClinicApp/ClinicApp/Data/DbHelper.cs` (default XAMPP: user `root`, empty password).
+
+## Default accounts
+
+| Role | Login tab | Username | Password |
 |---|---|---|---|
-| Admin | Doktor / Personel Girişi | `admin` | `admin123` |
-| Doktor | Doktor / Personel Girişi | Admin panelindeki "Doktor & Bölüm" ekranından eklenir | eklerken belirlenir |
-| Hasta | Hasta Girişi | Giriş ekranındaki "Kayıt olun" bağlantısından oluşturulur | kayıtta belirlenir |
+| Admin | Doctor / Personel Girisi | `admin` | `admin123` |
+| Doctor | Doctor / Personel Girisi | created by the admin in the "Doktor & Bolum" screen | set by the admin |
+| Patient | Hasta Girisi | created with the "register" link on the login screen | set during registration |
 
-## Proje yapısı
+## Project structure
 
 ```
 ClinicApp/ClinicApp
-  Data/      Veritabanı erişimi (DbHelper, *Repository sınıfları)
-  Forms/     Ekranlar (LoginForm, MainForm, PatientPanelForm, ...)
-  Helpers/   PasswordHasher (SHA-256), Session (giriş yapan kullanıcı)
+  Data/      Database access (DbHelper and the repository classes)
+  Forms/     Screens (LoginForm, MainForm, PatientPanelForm, PatientRegisterForm, ...)
+  Helpers/   PasswordHasher (SHA-256), Session (logged-in user), UiStyle (shared look)
   Models/    Patient, Doctor, Appointment, MedicalRecord
-database/    clinic_db.sql ve güncelleme dosyaları
+database/    clinic_db.sql and update scripts
 ```
+
+## Database overview
+
+`users` (staff accounts and roles), `departments`, `doctors` (linked to a user and a department), `patients` (with optional login credentials), `appointments` (patient, doctor, date, time, status: Scheduled, Completed or Cancelled) and `medical_records` (diagnosis, prescription and notes for an appointment).
+
+## Possible improvements
+
+- Password reset for patients and salted password hashing (for example PBKDF2 or bcrypt)
+- Per-doctor working hours instead of fixed time slots
+- E-mail or SMS reminders for upcoming appointments

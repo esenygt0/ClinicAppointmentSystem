@@ -17,6 +17,7 @@ namespace ClinicApp.Forms
         {
             InitializeComponent();
             BuildUI();
+            UiStyle.Apply(this);
             LoadData();
         }
 
@@ -31,7 +32,7 @@ namespace ClinicApp.Forms
             grpDep.Controls.AddRange(new Control[] { txtDepName, btnAddDep });
 
             // 2. Doktor Ekleme Kutusu
-            GroupBox grpDoc = new GroupBox { Text = "Yeni Doktor Kaydı (Otomatik Kullanıcı Açılır)", Location = new Point(15, 140), Size = new Size(320, 355), Font = new Font("Segoe UI", 9.5f) };
+            GroupBox grpDoc = new GroupBox { Text = "Yeni Doktor Kaydı", Location = new Point(15, 140), Size = new Size(320, 355), Font = new Font("Segoe UI", 9.5f) };
 
             grpDoc.Controls.Add(new Label { Text = "Doktor Ad Soyad:", Location = new Point(15, 30), AutoSize = true });
             txtDocName = new TextBox { Location = new Point(15, 52), Width = 280 };

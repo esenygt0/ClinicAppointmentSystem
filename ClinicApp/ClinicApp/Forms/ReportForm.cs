@@ -5,6 +5,7 @@ using System.IO;
 using System.Text;
 using System.Windows.Forms;
 using ClinicApp.Data;
+using ClinicApp.Helpers;
 
 namespace ClinicApp.Forms
 {
@@ -17,6 +18,7 @@ namespace ClinicApp.Forms
         {
             InitializeComponent();
             BuildUI();
+            UiStyle.Apply(this);
             LoadSummary();
         }
 
