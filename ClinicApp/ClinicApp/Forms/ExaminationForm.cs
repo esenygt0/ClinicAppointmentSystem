@@ -2,6 +2,7 @@
 using System.Drawing;
 using System.Windows.Forms;
 using ClinicApp.Data;
+using ClinicApp.Helpers;
 using ClinicApp.Models;
 
 namespace ClinicApp.Forms
@@ -56,7 +57,11 @@ namespace ClinicApp.Forms
 
         private void LoadData()
         {
-            try { dgv.DataSource = _repo.GetAll(); }
+            try
+            {
+                // Doktor giriş yaptıysa sadece kendi hastalarını görür; Admin/Sekreter hepsini görür.
+                dgv.DataSource = Session.Role == "Doctor" ? _repo.GetByDoctorUser(Session.UserId) : _repo.GetAll();
+            }
             catch (Exception ex) { MessageBox.Show("Hata: " + ex.Message); }
         }
 

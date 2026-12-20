@@ -84,6 +84,8 @@ CREATE TABLE `medical_records` (
 CREATE TABLE `patients` (
   `id` int(11) NOT NULL,
   `national_id` char(11) NOT NULL,
+  `username` varchar(50) DEFAULT NULL,
+  `password_hash` varchar(64) DEFAULT NULL,
   `full_name` varchar(100) NOT NULL,
   `birth_date` date NOT NULL,
   `gender` enum('Male','Female','Other') NOT NULL,
@@ -151,7 +153,8 @@ ALTER TABLE `medical_records`
 --
 ALTER TABLE `patients`
   ADD PRIMARY KEY (`id`),
-  ADD UNIQUE KEY `national_id` (`national_id`);
+  ADD UNIQUE KEY `national_id` (`national_id`),
+  ADD UNIQUE KEY `username` (`username`);
 
 --
 -- Indexes for table `users`

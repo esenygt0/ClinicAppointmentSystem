@@ -76,7 +76,8 @@ namespace ClinicApp.Forms
 
             // Menü Butonları (Aşağıdan yukarıya Dock.Top sırası için tersten eklenir)
             AddMenuButton("Çıkış Yap", Color.FromArgb(185, 28, 28), (s, e) => {
-                new LoginForm().Show();
+                // Giriş ekranı zaten arkada gizli duruyor; çıkış istendiğini işaretleyip paneli kapatıyoruz.
+                Session.LogoutRequested = true;
                 this.Close();
             });
             AddMenuButton("Raporlar & Çıktı", Color.FromArgb(30, 41, 59), (s, e) => OpenChildForm(new ReportForm(), "RAPORLAR VE İSTATİSTİKLER"), "btnReports");
