@@ -24,13 +24,13 @@ namespace ClinicApp.Forms
 
         private void BuildUI()
         {
-            lblTotalPatients = CreateStatCard("Toplam Hasta: 0", Color.SteelBlue, new Point(15, 15));
-            lblTotalDoctors = CreateStatCard("Toplam Doktor: 0", Color.SeaGreen, new Point(315, 15));
-            lblTotalApps = CreateStatCard("Toplam Randevu: 0", Color.DarkSlateBlue, new Point(615, 15));
+            lblTotalPatients = CreateStatCard("Total Patients: 0", Color.SteelBlue, new Point(15, 15));
+            lblTotalDoctors = CreateStatCard("Total Doctors: 0", Color.SeaGreen, new Point(315, 15));
+            lblTotalApps = CreateStatCard("Total Appointments: 0", Color.DarkSlateBlue, new Point(615, 15));
 
             Button btnExport = new Button
             {
-                Text = "Raporu Excel (CSV) Olarak İndir",
+                Text = "Export Report as Excel (CSV)",
                 Location = new Point(15, 100),
                 Size = new Size(250, 38),
                 BackColor = Color.FromArgb(21, 128, 61),
@@ -77,16 +77,16 @@ namespace ClinicApp.Forms
         {
             try
             {
-                lblTotalPatients.Text = "Toplam Hasta: " + DbHelper.ExecuteScalar("SELECT COUNT(*) FROM patients");
-                lblTotalDoctors.Text = "Toplam Doktor: " + DbHelper.ExecuteScalar("SELECT COUNT(*) FROM doctors");
-                lblTotalApps.Text = "Toplam Randevu: " + DbHelper.ExecuteScalar("SELECT COUNT(*) FROM appointments");
+                lblTotalPatients.Text = "Total Patients: " + DbHelper.ExecuteScalar("SELECT COUNT(*) FROM patients");
+                lblTotalDoctors.Text = "Total Doctors: " + DbHelper.ExecuteScalar("SELECT COUNT(*) FROM doctors");
+                lblTotalApps.Text = "Total Appointments: " + DbHelper.ExecuteScalar("SELECT COUNT(*) FROM appointments");
 
-                string sql = @"SELECT dep.name AS 'Poliklinik', 
-                      IFNULL(u.full_name, 'Doktor Atanmamış') AS 'Doktor',
-                      COUNT(a.id) AS 'Toplam Randevu',
-                      SUM(CASE WHEN a.status='Completed' THEN 1 ELSE 0 END) AS 'Tamamlanan',
-                      SUM(CASE WHEN a.status='Scheduled' THEN 1 ELSE 0 END) AS 'Bekleyen',
-                      SUM(CASE WHEN a.status='Cancelled' THEN 1 ELSE 0 END) AS 'İptal'
+                string sql = @"SELECT dep.name AS 'Department', 
+                      IFNULL(u.full_name, 'Unassigned') AS 'Doctor',
+                      COUNT(a.id) AS 'Total Appointments',
+                      SUM(CASE WHEN a.status='Completed' THEN 1 ELSE 0 END) AS 'Completed',
+                      SUM(CASE WHEN a.status='Scheduled' THEN 1 ELSE 0 END) AS 'Pending',
+                      SUM(CASE WHEN a.status='Cancelled' THEN 1 ELSE 0 END) AS 'Cancelled'
                FROM departments dep
                LEFT JOIN doctors d ON d.department_id = dep.id
                LEFT JOIN users u ON d.user_id = u.id
@@ -95,14 +95,14 @@ namespace ClinicApp.Forms
                ORDER BY dep.name ASC, u.full_name ASC";
                 dgvReport.DataSource = DbHelper.ExecuteQuery(sql);
             }
-            catch (Exception ex) { MessageBox.Show("Rapor hatası: " + ex.Message); }
+            catch (Exception ex) { MessageBox.Show("Report error: " + ex.Message); }
         }
 
         private void BtnExport_Click(object? sender, EventArgs e)
         {
             if (dgvReport.Rows.Count == 0) return;
 
-            using SaveFileDialog sfd = new SaveFileDialog { Filter = "CSV Dosyası (*.csv)|*.csv", FileName = "Klinik_Raporu.csv" };
+            using SaveFileDialog sfd = new SaveFileDialog { Filter = "CSV File (*.csv)|*.csv", FileName = "Clinic_Report.csv" };
             if (sfd.ShowDialog() == DialogResult.OK)
             {
                 try
@@ -122,9 +122,9 @@ namespace ClinicApp.Forms
                     }
 
                     File.WriteAllText(sfd.FileName, sb.ToString(), Encoding.UTF8);
-                    MessageBox.Show("Rapor başarıyla dışa aktarıldı!", "Bilgi", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    MessageBox.Show("Report exported successfully!", "Information", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 }
-                catch (Exception ex) { MessageBox.Show("Dışa aktarma hatası: " + ex.Message); }
+                catch (Exception ex) { MessageBox.Show("Export error: " + ex.Message); }
             }
         }
     }

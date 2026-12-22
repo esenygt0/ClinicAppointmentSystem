@@ -10,9 +10,9 @@ namespace ClinicApp.Data
     {
         public DataTable GetAll()
         {
-            string sql = @"SELECT a.id AS 'ID', p.full_name AS 'Hasta', u.full_name AS 'Doktor',
-                                  dep.name AS 'Bölüm', a.appointment_date AS 'Tarih',
-                                  a.appointment_time AS 'Saat', a.status AS 'Durum', a.notes AS 'Not'
+            string sql = @"SELECT a.id AS 'ID', p.full_name AS 'Patient', u.full_name AS 'Doctor',
+                                  dep.name AS 'Department', a.appointment_date AS 'Date',
+                                  a.appointment_time AS 'Time', a.status AS 'Status', a.notes AS 'Notes'
                            FROM appointments a
                            JOIN patients p ON a.patient_id = p.id
                            JOIN doctors d ON a.doctor_id = d.id
@@ -25,9 +25,9 @@ namespace ClinicApp.Data
         // YENİ: Doktor giriş yaptığında sadece kendi hastalarının randevularını görsün.
         public DataTable GetByDoctorUser(int userId)
         {
-            string sql = @"SELECT a.id AS 'ID', p.full_name AS 'Hasta', u.full_name AS 'Doktor',
-                                  dep.name AS 'Bölüm', a.appointment_date AS 'Tarih',
-                                  a.appointment_time AS 'Saat', a.status AS 'Durum', a.notes AS 'Not'
+            string sql = @"SELECT a.id AS 'ID', p.full_name AS 'Patient', u.full_name AS 'Doctor',
+                                  dep.name AS 'Department', a.appointment_date AS 'Date',
+                                  a.appointment_time AS 'Time', a.status AS 'Status', a.notes AS 'Notes'
                            FROM appointments a
                            JOIN patients p ON a.patient_id = p.id
                            JOIN doctors d ON a.doctor_id = d.id
@@ -41,9 +41,9 @@ namespace ClinicApp.Data
         // YENİ: Hastanın kendi randevuları (muayene sonucu varsa tanı ve reçete de gelir).
         public DataTable GetByPatient(int patientId)
         {
-            string sql = @"SELECT a.id AS 'ID', dep.name AS 'Bölüm', u.full_name AS 'Doktor',
-                                  a.appointment_date AS 'Tarih', a.appointment_time AS 'Saat',
-                                  a.status AS 'Durum', mr.diagnosis AS 'Tanı', mr.prescription AS 'Reçete'
+            string sql = @"SELECT a.id AS 'ID', dep.name AS 'Department', u.full_name AS 'Doctor',
+                                  a.appointment_date AS 'Date', a.appointment_time AS 'Time',
+                                  a.status AS 'Status', mr.diagnosis AS 'Diagnosis', mr.prescription AS 'Prescription'
                            FROM appointments a
                            JOIN doctors d ON a.doctor_id = d.id
                            JOIN users u ON d.user_id = u.id
@@ -81,7 +81,7 @@ namespace ClinicApp.Data
                 new MySqlParameter("@time", app.AppointmentTime)));
 
             if (count > 0)
-                throw new Exception("Seçilen doktorun bu tarih ve saatte zaten bir randevusu var!");
+                throw new Exception("The selected doctor already has an appointment at this date and time!");
 
             // İptal edilmiş bir randevu aynı saati tutuyorsa UNIQUE kuralı yeni kaydı engellerdi.
             // ON DUPLICATE KEY UPDATE ile o iptal kaydı yeni randevuya dönüştürülür.
@@ -112,7 +112,7 @@ namespace ClinicApp.Data
                 new MySqlParameter("@pid", patientId));
 
             if (rows == 0)
-                throw new Exception("Bu randevu iptal edilemez. (Zaten iptal edilmiş veya tamamlanmış olabilir.)");
+                throw new Exception("This appointment cannot be cancelled (it may already be cancelled or completed).");
         }
 
         public void SaveMedicalRecord(MedicalRecord rec)

@@ -18,8 +18,8 @@ namespace ClinicApp.Data
 
         public DataTable GetAllDoctors()
         {
-            string sql = @"SELECT d.id AS 'ID', u.full_name AS 'Doktor Adı', dep.name AS 'Bölüm', 
-                                  u.username AS 'Kullanıcı Adı', d.phone AS 'Telefon', d.department_id
+            string sql = @"SELECT d.id AS 'ID', u.full_name AS 'Doctor Name', dep.name AS 'Department', 
+                                  u.username AS 'Username', d.phone AS 'Phone', d.department_id
                            FROM doctors d
                            JOIN users u ON d.user_id = u.id
                            JOIN departments dep ON d.department_id = dep.id

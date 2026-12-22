@@ -25,7 +25,7 @@
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(1000, 640);
             Name = "PatientPanelForm";
-            Text = "Hasta Paneli";
+            Text = "Patient Panel";
             Load += PatientPanelForm_Load;
             ResumeLayout(false);
         }

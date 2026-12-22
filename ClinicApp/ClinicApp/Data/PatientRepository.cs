@@ -9,13 +9,13 @@ namespace ClinicApp.Data
     {
         public DataTable GetAll()
         {
-            string sql = "SELECT id AS 'ID', national_id AS 'TC Kimlik', full_name AS 'Ad Soyad', birth_date AS 'Doğum Tarihi', gender AS 'Cinsiyet', phone AS 'Telefon', address AS 'Adres' FROM patients ORDER BY id DESC";
+            string sql = "SELECT id AS 'ID', national_id AS 'National ID', full_name AS 'Full Name', birth_date AS 'Birth Date', gender AS 'Gender', phone AS 'Phone', address AS 'Address' FROM patients ORDER BY id DESC";
             return DbHelper.ExecuteQuery(sql);
         }
 
         public DataTable Search(string keyword)
         {
-            string sql = "SELECT id AS 'ID', national_id AS 'TC Kimlik', full_name AS 'Ad Soyad', birth_date AS 'Doğum Tarihi', gender AS 'Cinsiyet', phone AS 'Telefon', address AS 'Adres' FROM patients WHERE full_name LIKE @kw OR national_id LIKE @kw ORDER BY id DESC";
+            string sql = "SELECT id AS 'ID', national_id AS 'National ID', full_name AS 'Full Name', birth_date AS 'Birth Date', gender AS 'Gender', phone AS 'Phone', address AS 'Address' FROM patients WHERE full_name LIKE @kw OR national_id LIKE @kw ORDER BY id DESC";
             return DbHelper.ExecuteQuery(sql, new MySqlParameter("@kw", $"%{keyword}%"));
         }
 
@@ -76,7 +76,7 @@ namespace ClinicApp.Data
         public void Register(Patient p, string username, string passwordHash)
         {
             if (UsernameExists(username))
-                throw new Exception("Bu kullanıcı adı başka biri tarafından kullanılıyor. Lütfen başka bir kullanıcı adı seçin.");
+                throw new Exception("This username is already taken. Please choose another one.");
 
             DataTable existing = DbHelper.ExecuteQuery(
                 "SELECT id, birth_date, username FROM patients WHERE national_id=@nid",
@@ -87,11 +87,11 @@ namespace ClinicApp.Data
                 DataRow row = existing.Rows[0];
 
                 if (row["username"] != DBNull.Value)
-                    throw new Exception("Bu TC kimlik numarasıyla zaten bir hesap oluşturulmuş. Giriş yapmayı deneyin.");
+                    throw new Exception("An account already exists for this National ID. Try signing in.");
 
                 DateTime savedBirth = Convert.ToDateTime(row["birth_date"]);
                 if (savedBirth.Date != p.BirthDate.Date)
-                    throw new Exception("Bu TC kimlik numarası klinikte kayıtlı, ancak doğum tarihi uyuşmuyor. Lütfen bilgilerinizi kontrol edin.");
+                    throw new Exception("This National ID is registered at the clinic, but the date of birth does not match. Please check your details.");
 
                 DbHelper.ExecuteNonQuery(
                     "UPDATE patients SET username=@u, password_hash=@p WHERE id=@id",

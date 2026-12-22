@@ -27,32 +27,32 @@ namespace ClinicApp.Forms
 
         private void BuildUI()
         {
-            GroupBox grp = new GroupBox { Text = "Hasta Bilgileri", Location = new Point(15, 15), Size = new Size(320, 480), Font = new Font("Segoe UI", 9.5f) };
+            GroupBox grp = new GroupBox { Text = "Patient Details", Location = new Point(15, 15), Size = new Size(320, 480), Font = new Font("Segoe UI", 9.5f) };
 
-            grp.Controls.Add(new Label { Text = "TC Kimlik No (11 Hane):", Location = new Point(15, 30), AutoSize = true });
+            grp.Controls.Add(new Label { Text = "National ID (11 digits):", Location = new Point(15, 30), AutoSize = true });
             txtTc = new TextBox { Location = new Point(15, 52), Width = 280, MaxLength = 11 };
             txtTc.KeyPress += (s, e) => { if (!char.IsControl(e.KeyChar) && !char.IsDigit(e.KeyChar)) e.Handled = true; };
 
-            grp.Controls.Add(new Label { Text = "Ad Soyad:", Location = new Point(15, 85), AutoSize = true });
+            grp.Controls.Add(new Label { Text = "Full Name:", Location = new Point(15, 85), AutoSize = true });
             txtName = new TextBox { Location = new Point(15, 107), Width = 280 };
 
-            grp.Controls.Add(new Label { Text = "Doğum Tarihi:", Location = new Point(15, 140), AutoSize = true });
+            grp.Controls.Add(new Label { Text = "Date of Birth:", Location = new Point(15, 140), AutoSize = true });
             dtpBirth = new DateTimePicker { Location = new Point(15, 162), Width = 280, Format = DateTimePickerFormat.Short };
 
-            grp.Controls.Add(new Label { Text = "Cinsiyet:", Location = new Point(15, 195), AutoSize = true });
-            rbMale = new RadioButton { Text = "Erkek", Location = new Point(15, 218), Checked = true, AutoSize = true };
-            rbFemale = new RadioButton { Text = "Kadın", Location = new Point(100, 218), AutoSize = true };
+            grp.Controls.Add(new Label { Text = "Gender:", Location = new Point(15, 195), AutoSize = true });
+            rbMale = new RadioButton { Text = "Male", Location = new Point(15, 218), Checked = true, AutoSize = true };
+            rbFemale = new RadioButton { Text = "Female", Location = new Point(100, 218), AutoSize = true };
 
-            grp.Controls.Add(new Label { Text = "Telefon:", Location = new Point(15, 250), AutoSize = true });
+            grp.Controls.Add(new Label { Text = "Phone:", Location = new Point(15, 250), AutoSize = true });
             txtPhone = new TextBox { Location = new Point(15, 272), Width = 280 };
 
-            grp.Controls.Add(new Label { Text = "Adres:", Location = new Point(15, 305), AutoSize = true });
+            grp.Controls.Add(new Label { Text = "Address:", Location = new Point(15, 305), AutoSize = true });
             txtAddress = new TextBox { Location = new Point(15, 327), Width = 280, Height = 55, Multiline = true };
 
-            Button btnAdd = new Button { Text = "Ekle", Location = new Point(15, 395), Size = new Size(85, 35), BackColor = Color.SeaGreen, ForeColor = Color.White };
-            Button btnUpdate = new Button { Text = "Güncelle", Location = new Point(110, 395), Size = new Size(85, 35), BackColor = Color.SteelBlue, ForeColor = Color.White };
-            Button btnDelete = new Button { Text = "Sil", Location = new Point(205, 395), Size = new Size(85, 35), BackColor = Color.IndianRed, ForeColor = Color.White };
-            Button btnClear = new Button { Text = "Temizle", Location = new Point(15, 438), Size = new Size(275, 30) };
+            Button btnAdd = new Button { Text = "Add", Location = new Point(15, 395), Size = new Size(85, 35), BackColor = Color.SeaGreen, ForeColor = Color.White };
+            Button btnUpdate = new Button { Text = "Update", Location = new Point(110, 395), Size = new Size(85, 35), BackColor = Color.SteelBlue, ForeColor = Color.White };
+            Button btnDelete = new Button { Text = "Delete", Location = new Point(205, 395), Size = new Size(85, 35), BackColor = Color.IndianRed, ForeColor = Color.White };
+            Button btnClear = new Button { Text = "Clear", Location = new Point(15, 438), Size = new Size(275, 30) };
 
             btnAdd.Click += BtnAdd_Click;
             btnUpdate.Click += BtnUpdate_Click;
@@ -62,7 +62,7 @@ namespace ClinicApp.Forms
             grp.Controls.AddRange(new Control[] { txtTc, txtName, dtpBirth, rbMale, rbFemale, txtPhone, txtAddress, btnAdd, btnUpdate, btnDelete, btnClear });
 
             // Sağ Taraf: Arama ve DataGridView
-            Label lblSearch = new Label { Text = "Hasta Ara (Ad / TC):", Location = new Point(355, 20), AutoSize = true };
+            Label lblSearch = new Label { Text = "Search Patient (Name / ID):", Location = new Point(355, 20), AutoSize = true };
             txtSearch = new TextBox { Location = new Point(490, 17), Width = 250 };
             txtSearch.TextChanged += (s, e) => dgv.DataSource = _repo.Search(txtSearch.Text.Trim());
 
@@ -89,14 +89,14 @@ namespace ClinicApp.Forms
         private void LoadData()
         {
             try { dgv.DataSource = _repo.GetAll(); }
-            catch (Exception ex) { MessageBox.Show("Hata: " + ex.Message); }
+            catch (Exception ex) { MessageBox.Show("Error: " + ex.Message); }
         }
 
         private bool ValidateInput()
         {
             if (txtTc.Text.Length != 11 || string.IsNullOrWhiteSpace(txtName.Text))
             {
-                MessageBox.Show("TC Kimlik No 11 haneli olmalı ve Ad Soyad boş bırakılmamalıdır!", "Doğrulama Hatası", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show("National ID must be 11 digits and Full Name cannot be empty!", "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return false;
             }
             return true;
@@ -116,11 +116,11 @@ namespace ClinicApp.Forms
                     Phone = txtPhone.Text.Trim(),
                     Address = txtAddress.Text.Trim()
                 });
-                MessageBox.Show("Hasta başarıyla eklendi.");
+                MessageBox.Show("Patient added successfully.");
                 ClearFields();
                 LoadData();
             }
-            catch (Exception ex) { MessageBox.Show("Ekleme hatası: " + ex.Message); }
+            catch (Exception ex) { MessageBox.Show("Add error: " + ex.Message); }
         }
 
         private void BtnUpdate_Click(object? sender, EventArgs e)
@@ -138,17 +138,17 @@ namespace ClinicApp.Forms
                     Phone = txtPhone.Text.Trim(),
                     Address = txtAddress.Text.Trim()
                 });
-                MessageBox.Show("Hasta güncellendi.");
+                MessageBox.Show("Patient updated.");
                 ClearFields();
                 LoadData();
             }
-            catch (Exception ex) { MessageBox.Show("Güncelleme hatası: " + ex.Message); }
+            catch (Exception ex) { MessageBox.Show("Update error: " + ex.Message); }
         }
 
         private void BtnDelete_Click(object? sender, EventArgs e)
         {
             if (_selectedId == 0) return;
-            if (MessageBox.Show("Seçili hastayı silmek istediğinize emin misiniz?", "Onay", MessageBoxButtons.YesNo) == DialogResult.Yes)
+            if (MessageBox.Show("Are you sure you want to delete the selected patient?", "Confirm", MessageBoxButtons.YesNo) == DialogResult.Yes)
             {
                 try
                 {
@@ -156,7 +156,7 @@ namespace ClinicApp.Forms
                     ClearFields();
                     LoadData();
                 }
-                catch (Exception ex) { MessageBox.Show("Silme hatası (Randevusu olan hasta silinemez): " + ex.Message); }
+                catch (Exception ex) { MessageBox.Show("Delete error (a patient with appointments cannot be deleted): " + ex.Message); }
             }
         }
 
@@ -165,13 +165,13 @@ namespace ClinicApp.Forms
             if (e.RowIndex < 0) return;
             var row = dgv.Rows[e.RowIndex];
             _selectedId = Convert.ToInt32(row.Cells["ID"].Value);
-            txtTc.Text = row.Cells["TC Kimlik"].Value.ToString();
-            txtName.Text = row.Cells["Ad Soyad"].Value.ToString();
-            dtpBirth.Value = Convert.ToDateTime(row.Cells["Doğum Tarihi"].Value);
-            rbMale.Checked = row.Cells["Cinsiyet"].Value.ToString() == "Male";
+            txtTc.Text = row.Cells["National ID"].Value.ToString();
+            txtName.Text = row.Cells["Full Name"].Value.ToString();
+            dtpBirth.Value = Convert.ToDateTime(row.Cells["Birth Date"].Value);
+            rbMale.Checked = row.Cells["Gender"].Value.ToString() == "Male";
             rbFemale.Checked = !rbMale.Checked;
-            txtPhone.Text = row.Cells["Telefon"].Value?.ToString();
-            txtAddress.Text = row.Cells["Adres"].Value?.ToString();
+            txtPhone.Text = row.Cells["Phone"].Value?.ToString();
+            txtAddress.Text = row.Cells["Address"].Value?.ToString();
         }
 
         private void ClearFields()

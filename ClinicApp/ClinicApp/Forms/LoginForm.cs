@@ -43,7 +43,7 @@ namespace ClinicApp.Forms
             Panel left = new Panel { Dock = DockStyle.Left, Width = 340, BackColor = DarkBlue };
             left.Controls.Add(new Label
             {
-                Text = "KLİNİK",
+                Text = "CLINIC",
                 ForeColor = Color.White,
                 Font = new Font("Segoe UI", 30f, FontStyle.Bold),
                 AutoSize = true,
@@ -51,7 +51,7 @@ namespace ClinicApp.Forms
             });
             left.Controls.Add(new Label
             {
-                Text = "Randevu ve Hasta\nTakip Sistemi",
+                Text = "Appointment & Patient\nTracking System",
                 ForeColor = Color.LightSkyBlue,
                 Font = new Font("Segoe UI", 15f),
                 AutoSize = true,
@@ -59,7 +59,7 @@ namespace ClinicApp.Forms
             });
             left.Controls.Add(new Label
             {
-                Text = "Hastalar randevu alır,\ndoktorlar muayene eder.",
+                Text = "Patients book appointments,\ndoctors examine them.",
                 ForeColor = Color.FromArgb(148, 163, 184),
                 Font = new Font("Segoe UI", 10f),
                 AutoSize = true,
@@ -69,8 +69,8 @@ namespace ClinicApp.Forms
             // ---------- Sağ taraf: giriş formu ----------
             Panel right = new Panel { Dock = DockStyle.Fill, BackColor = Color.White };
 
-            btnTabPatient = new Button { Text = "Hasta Girişi", Location = new Point(50, 40), Size = new Size(210, 42) };
-            btnTabStaff = new Button { Text = "Doktor / Personel Girişi", Location = new Point(260, 40), Size = new Size(210, 42) };
+            btnTabPatient = new Button { Text = "Patient Login", Location = new Point(50, 40), Size = new Size(210, 42) };
+            btnTabStaff = new Button { Text = "Doctor / Staff Login", Location = new Point(260, 40), Size = new Size(210, 42) };
             foreach (Button b in new[] { btnTabPatient, btnTabStaff })
             {
                 b.FlatStyle = FlatStyle.Flat;
@@ -85,18 +85,18 @@ namespace ClinicApp.Forms
             lblHeading = new Label { Font = new Font("Segoe UI", 18f, FontStyle.Bold), ForeColor = DarkBlue, AutoSize = true, Location = new Point(50, 115) };
             lblSubHeading = new Label { Font = new Font("Segoe UI", 9.5f), ForeColor = Color.Gray, AutoSize = true, Location = new Point(52, 155) };
 
-            Label lblUser = new Label { Text = "Kullanıcı Adı", AutoSize = true, Location = new Point(52, 200), ForeColor = DarkBlue };
+            Label lblUser = new Label { Text = "Username", AutoSize = true, Location = new Point(52, 200), ForeColor = DarkBlue };
             txtUsername = new TextBox { Location = new Point(52, 224), Width = 400, Font = new Font("Segoe UI", 11f) };
 
-            Label lblPass = new Label { Text = "Şifre", AutoSize = true, Location = new Point(52, 268), ForeColor = DarkBlue };
+            Label lblPass = new Label { Text = "Password", AutoSize = true, Location = new Point(52, 268), ForeColor = DarkBlue };
             txtPassword = new TextBox { Location = new Point(52, 292), Width = 400, Font = new Font("Segoe UI", 11f), UseSystemPasswordChar = true };
 
-            chkShowPassword = new CheckBox { Text = "Şifreyi göster", AutoSize = true, Location = new Point(52, 332), Font = new Font("Segoe UI", 9f) };
+            chkShowPassword = new CheckBox { Text = "Show password", AutoSize = true, Location = new Point(52, 332), Font = new Font("Segoe UI", 9f) };
             chkShowPassword.CheckedChanged += (s, e) => txtPassword.UseSystemPasswordChar = !chkShowPassword.Checked;
 
             btnLogin = new Button
             {
-                Text = "Giriş Yap",
+                Text = "Sign In",
                 Location = new Point(52, 372),
                 Size = new Size(400, 46),
                 FlatStyle = FlatStyle.Flat,
@@ -109,7 +109,7 @@ namespace ClinicApp.Forms
 
             lnkRegister = new LinkLabel
             {
-                Text = "Hesabınız yok mu? Hasta olarak kayıt olun",
+                Text = "Don't have an account? Register as a patient",
                 AutoSize = true,
                 Location = new Point(52, 435),
                 Font = new Font("Segoe UI", 9.5f)
@@ -121,7 +121,7 @@ namespace ClinicApp.Forms
             this.Controls.Add(right);
             this.Controls.Add(left);
 
-            // Enter tuşu "Giriş Yap" düğmesini çalıştırsın
+            // Enter tuşu "Sign In" düğmesini çalıştırsın
             this.AcceptButton = btnLogin;
         }
 
@@ -136,10 +136,10 @@ namespace ClinicApp.Forms
             btnTabStaff.ForeColor = patientMode ? DarkBlue : Color.White;
             btnLogin.BackColor = Accent;
 
-            lblHeading.Text = patientMode ? "Hasta Girişi" : "Doktor ve Personel Girişi";
+            lblHeading.Text = patientMode ? "Patient Login" : "Doctor and Staff Login";
             lblSubHeading.Text = patientMode
-                ? "Randevularınızı görmek ve yeni randevu almak için giriş yapın."
-                : "Doktorlar, sekreterler ve yöneticiler buradan giriş yapar.";
+                ? "Sign in to view your appointments and book a new one."
+                : "Doctors, secretaries and administrators sign in here.";
             lnkRegister.Visible = patientMode;
 
             txtPassword.Clear();
@@ -153,7 +153,7 @@ namespace ClinicApp.Forms
 
             if (string.IsNullOrEmpty(username) || string.IsNullOrEmpty(password))
             {
-                MessageBox.Show("Lütfen kullanıcı adı ve şifrenizi giriniz.", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show("Please enter your username and password.", "Warning", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
@@ -164,14 +164,14 @@ namespace ClinicApp.Forms
 
                 if (!ok)
                 {
-                    MessageBox.Show("Hatalı kullanıcı adı veya şifre!", "Giriş Başarısız", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    MessageBox.Show("Incorrect username or password!", "Login Failed", MessageBoxButtons.OK, MessageBoxIcon.Error);
                     txtPassword.Clear();
                     txtPassword.Focus();
                 }
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Veritabanı bağlantı hatası: " + ex.Message + "\n\nXAMPP'te MySQL çalışıyor mu?", "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("Database connection error: " + ex.Message + "\n\nIs MySQL running in XAMPP?", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
@@ -210,7 +210,7 @@ namespace ClinicApp.Forms
         }
 
         // Paneli açar, giriş ekranını gizler.
-        // Panel kapanınca: "Çıkış Yap" ise giriş ekranı geri gelir, X ile kapatıldıysa uygulama kapanır.
+        // Panel kapanınca: "Log Out" ise giriş ekranı geri gelir, X ile kapatıldıysa uygulama kapanır.
         private void OpenAndHide(Form panel)
         {
             Session.LogoutRequested = false;

@@ -4,15 +4,13 @@ A Windows desktop application for managing a clinic, similar in spirit to Turkey
 
 Developed as the term project for the **Visual Programming** course (C#, Windows Forms, MySQL).
 
-> **Note:** The user interface is in Turkish. The code, database and this document are in English.
-
 ## Features
 
 **Patient login**
-- Self-service registration ("Hasta olarak kayıt olun") with ID number, personal details, username and password
+- Self-service registration ("Register as a patient") with ID number, personal details, username and password
 - Book an appointment by choosing a department, a doctor and a date. Only the free time slots of that doctor are listed
 - View your own appointments, cancel upcoming ones, and read the diagnosis and prescription after an examination
-- Download the prescription of a completed appointment as a PDF ("Reçeteyi PDF Al")
+- Download the prescription of a completed appointment as a PDF ("Download Prescription (PDF)")
 
 **Doctor / staff login (separate tab)**
 - Three roles with role-based menus:
@@ -47,7 +45,7 @@ Developed as the term project for the **Visual Programming** course (C#, Windows
 2. Open `http://localhost/phpmyadmin` and create an empty database named `clinic_db` (collation `utf8mb4_turkish_ci` or any Turkish collation).
 3. Select `clinic_db`, open the **Import** tab and import `database/clinic_db.sql`.
    - If you created the database earlier with an older version of this file, import `database/migration_hasta_girisi.sql` once instead. It adds the patient login columns and is safe to run again.
-4. *(Optional, recommended for demos)* Import `database/demo_data.sql` the same way. It adds 6 departments, 7 doctors, 12 patients and about 30 appointments with diagnoses and prescriptions, so every screen has data. It can be imported more than once without creating duplicates.
+4. *(Optional, recommended for demos)* Import `database/demo_data.sql` the same way. It adds 6 departments, 7 doctors, 12 patients and about 30 appointments with diagnoses and prescriptions, so every screen has data. It can be imported more than once without creating duplicates. If you imported an earlier (Turkish-text) version of the demo data, import `database/translate_demo_data_to_english.sql` once to convert it.
 5. Open `ClinicApp/ClinicApp.sln` in Visual Studio and press `F5`.
 
 The connection settings are in `ClinicApp/ClinicApp/Data/DbHelper.cs` (default XAMPP: user `root`, empty password).
@@ -56,24 +54,24 @@ The connection settings are in `ClinicApp/ClinicApp/Data/DbHelper.cs` (default X
 
 | Role | Login tab | Username | Password |
 |---|---|---|---|
-| Admin | Doctor / Personel Girisi | `admin` | `admin123` |
+| Admin | Doctor / Staff Login | `admin` | `admin123` |
 
 Accounts added by `database/demo_data.sql` (optional):
 
 | Role | Login tab | Username | Password |
 |---|---|---|---|
-| Secretary | Doctor / Personel Girisi | `sekreter` | `sekreter123` |
-| Doctors (Internal medicine, Cardiology, Ophthalmology, Orthopedics, Pediatrics, Neurology) | Doctor / Personel Girisi | `dr.demir`, `dr.aydin`, `dr.kaya`, `dr.arslan`, `dr.celik`, `dr.sahin`, `dr.yildiz` | `doktor123` |
-| Patients | Hasta Girisi | `ahmet.yilmaz`, `elif.kara`, `mert.ozkan` | `hasta123` |
+| Secretary | Doctor / Staff Login | `sekreter` | `sekreter123` |
+| Doctors (Internal Medicine, Cardiology, Ophthalmology, Orthopedics, Pediatrics, Neurology) | Doctor / Staff Login | `dr.demir`, `dr.aydin`, `dr.kaya`, `dr.arslan`, `dr.celik`, `dr.sahin`, `dr.yildiz` | `doktor123` |
+| Patients | Patient Login | `ahmet.yilmaz`, `elif.kara`, `mert.ozkan` | `hasta123` |
 
-Without the demo data, doctors are created by the admin in the "Doktor & Bolum" screen and patients register with the link on the login screen.
+Without the demo data, doctors are created by the admin in the "Doctors & Departments" screen and patients register with the link on the login screen.
 
 ## Project structure
 
 ```
 ClinicApp/ClinicApp
   Data/      Database access (DbHelper and the repository classes)
-  Forms/     Screens (LoginForm, MainForm, PatientPanelForm, PatientRegisterForm, ...)
+  Forms/     Screens (English user interface) (LoginForm, MainForm, PatientPanelForm, PatientRegisterForm, ...)
   Helpers/   PasswordHasher (SHA-256), Session (logged-in user), UiStyle (shared look)
   Models/    Patient, Doctor, Appointment, MedicalRecord
 database/    clinic_db.sql, demo_data.sql and update scripts

@@ -29,31 +29,31 @@ namespace ClinicApp.Forms
 
         private void BuildUI()
         {
-            GroupBox grp = new GroupBox { Text = "Yeni Randevu Oluştur", Location = new Point(15, 15), Size = new Size(320, 480), Font = new Font("Segoe UI", 9.5f) };
+            GroupBox grp = new GroupBox { Text = "Create New Appointment", Location = new Point(15, 15), Size = new Size(320, 480), Font = new Font("Segoe UI", 9.5f) };
 
-            grp.Controls.Add(new Label { Text = "Hasta Seçiniz:", Location = new Point(15, 30), AutoSize = true });
+            grp.Controls.Add(new Label { Text = "Select Patient:", Location = new Point(15, 30), AutoSize = true });
             cmbPatient = new ComboBox { Location = new Point(15, 52), Width = 280, DropDownStyle = ComboBoxStyle.DropDownList };
 
-            grp.Controls.Add(new Label { Text = "Poliklinik / Bölüm:", Location = new Point(15, 88), AutoSize = true });
+            grp.Controls.Add(new Label { Text = "Department:", Location = new Point(15, 88), AutoSize = true });
             cmbDepartment = new ComboBox { Location = new Point(15, 110), Width = 280, DropDownStyle = ComboBoxStyle.DropDownList };
             cmbDepartment.SelectedIndexChanged += (s, e) => FilterDoctors();
 
-            grp.Controls.Add(new Label { Text = "Doktor:", Location = new Point(15, 146), AutoSize = true });
+            grp.Controls.Add(new Label { Text = "Doctor:", Location = new Point(15, 146), AutoSize = true });
             cmbDoctor = new ComboBox { Location = new Point(15, 168), Width = 280, DropDownStyle = ComboBoxStyle.DropDownList };
 
-            grp.Controls.Add(new Label { Text = "Randevu Tarihi:", Location = new Point(15, 204), AutoSize = true });
+            grp.Controls.Add(new Label { Text = "Appointment Date:", Location = new Point(15, 204), AutoSize = true });
             dtpDate = new DateTimePicker { Location = new Point(15, 226), Width = 280, Format = DateTimePickerFormat.Short, MinDate = DateTime.Today };
 
-            grp.Controls.Add(new Label { Text = "Randevu Saati:", Location = new Point(15, 262), AutoSize = true });
+            grp.Controls.Add(new Label { Text = "Appointment Time:", Location = new Point(15, 262), AutoSize = true });
             cmbTime = new ComboBox { Location = new Point(15, 284), Width = 280, DropDownStyle = ComboBoxStyle.DropDownList };
             cmbTime.Items.AddRange(new object[] { "09:00", "09:30", "10:00", "10:30", "11:00", "11:30", "13:30", "14:00", "14:30", "15:00", "15:30", "16:00" });
             cmbTime.SelectedIndex = 0;
 
-            grp.Controls.Add(new Label { Text = "Şikayet / Ön Not:", Location = new Point(15, 320), AutoSize = true });
+            grp.Controls.Add(new Label { Text = "Complaint / Note:", Location = new Point(15, 320), AutoSize = true });
             txtNotes = new TextBox { Location = new Point(15, 342), Width = 280, Height = 55, Multiline = true };
 
-            Button btnCreate = new Button { Text = "Randevu Oluştur", Location = new Point(15, 408), Size = new Size(135, 38), BackColor = Color.SeaGreen, ForeColor = Color.White };
-            Button btnCancel = new Button { Text = "Seçiliyi İptal Et", Location = new Point(160, 408), Size = new Size(135, 38), BackColor = Color.IndianRed, ForeColor = Color.White };
+            Button btnCreate = new Button { Text = "Create Appointment", Location = new Point(15, 408), Size = new Size(135, 38), BackColor = Color.SeaGreen, ForeColor = Color.White };
+            Button btnCancel = new Button { Text = "Cancel Selected", Location = new Point(160, 408), Size = new Size(135, 38), BackColor = Color.IndianRed, ForeColor = Color.White };
 
             btnCreate.Click += BtnCreate_Click;
             btnCancel.Click += BtnCancel_Click;
@@ -82,7 +82,7 @@ namespace ClinicApp.Forms
             try
             {
                 cmbPatient.DataSource = _patRepo.GetAll();
-                cmbPatient.DisplayMember = "Ad Soyad";
+                cmbPatient.DisplayMember = "Full Name";
                 cmbPatient.ValueMember = "ID";
 
                 cmbDepartment.DataSource = _docRepo.GetDepartments();
@@ -90,7 +90,7 @@ namespace ClinicApp.Forms
                 cmbDepartment.ValueMember = "id";
                 FilterDoctors();
             }
-            catch (Exception ex) { MessageBox.Show("Liste yükleme hatası: " + ex.Message); }
+            catch (Exception ex) { MessageBox.Show("List loading error: " + ex.Message); }
         }
 
         private void FilterDoctors()
@@ -105,14 +105,14 @@ namespace ClinicApp.Forms
         private void LoadAppointments()
         {
             try { dgv.DataSource = _appRepo.GetAll(); }
-            catch (Exception ex) { MessageBox.Show("Randevu listesi hatası: " + ex.Message); }
+            catch (Exception ex) { MessageBox.Show("Appointment list error: " + ex.Message); }
         }
 
         private void BtnCreate_Click(object? sender, EventArgs e)
         {
             if (cmbPatient.SelectedValue == null || cmbDoctor.SelectedValue == null)
             {
-                MessageBox.Show("Lütfen hasta ve doktor seçiniz.", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show("Please select a patient and a doctor.", "Warning", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
@@ -126,11 +126,11 @@ namespace ClinicApp.Forms
                     AppointmentTime = TimeSpan.Parse(cmbTime.SelectedItem!.ToString()!),
                     Notes = txtNotes.Text.Trim()
                 });
-                MessageBox.Show("Randevu başarıyla oluşturuldu.");
+                MessageBox.Show("Appointment created successfully.");
                 txtNotes.Clear();
                 LoadAppointments();
             }
-            catch (Exception ex) { MessageBox.Show(ex.Message, "Randevu Uyarısı", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
+            catch (Exception ex) { MessageBox.Show(ex.Message, "Appointment Warning", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
         }
 
         private void BtnCancel_Click(object? sender, EventArgs e)
@@ -140,10 +140,10 @@ namespace ClinicApp.Forms
             try
             {
                 _appRepo.UpdateStatus(appId, "Cancelled");
-                MessageBox.Show("Randevu iptal edildi.");
+                MessageBox.Show("Appointment cancelled.");
                 LoadAppointments();
             }
-            catch (Exception ex) { MessageBox.Show("Hata: " + ex.Message); }
+            catch (Exception ex) { MessageBox.Show("Error: " + ex.Message); }
         }
     }
 }

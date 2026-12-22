@@ -27,12 +27,14 @@ SET NAMES utf8mb4;
 -- 1. Departments
 -- ---------------------------------------------------------------------
 INSERT IGNORE INTO departments (name) VALUES
-  ('Dahiliye'),
-  ('Kardiyoloji'),
-  ('Göz Hastalıkları'),
-  ('Ortopedi'),
-  ('Çocuk Sağlığı'),
-  ('Nöroloji');
+  ('Internal Medicine'),
+  ('Cardiology'),
+  ('Ophthalmology'),
+  ('Orthopedics'),
+  ('Pediatrics'),
+  ('Neurology');
+
+UPDATE users SET full_name='System Administrator' WHERE username='admin' AND full_name='Sistem Yöneticisi';
 
 -- ---------------------------------------------------------------------
 -- 2. Staff accounts (secretary + doctors)
@@ -59,13 +61,13 @@ CREATE TEMPORARY TABLE tmp_doctors (
 ) DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_turkish_ci;
 
 INSERT INTO tmp_doctors (username, department, phone) VALUES
-  ('dr.demir',  'Dahiliye',         '0212 555 01 01'),
-  ('dr.aydin',  'Dahiliye',         '0212 555 01 02'),
-  ('dr.kaya',   'Kardiyoloji',      '0212 555 01 03'),
-  ('dr.arslan', 'Göz Hastalıkları', '0212 555 01 04'),
-  ('dr.celik',  'Ortopedi',         '0212 555 01 05'),
-  ('dr.sahin',  'Çocuk Sağlığı',    '0212 555 01 06'),
-  ('dr.yildiz', 'Nöroloji',         '0212 555 01 07');
+  ('dr.demir',  'Internal Medicine',         '0212 555 01 01'),
+  ('dr.aydin',  'Internal Medicine',         '0212 555 01 02'),
+  ('dr.kaya',   'Cardiology',      '0212 555 01 03'),
+  ('dr.arslan', 'Ophthalmology', '0212 555 01 04'),
+  ('dr.celik',  'Orthopedics',         '0212 555 01 05'),
+  ('dr.sahin',  'Pediatrics',    '0212 555 01 06'),
+  ('dr.yildiz', 'Neurology',         '0212 555 01 07');
 
 INSERT INTO doctors (user_id, department_id, phone)
 SELECT u.id, dep.id, t.phone
@@ -118,39 +120,39 @@ CREATE TEMPORARY TABLE tmp_visits (
 INSERT INTO tmp_visits
   (national_id, doctor_user, day_offset, slot, status, notes, diagnosis, prescription) VALUES
 -- Completed visits (with examination record)
-('10000000001','dr.demir',  -30,'09:30','Completed','Öksürük ve ateş şikayeti','Üst solunum yolu enfeksiyonu','Parasetamol 500 mg gerektiğinde, bol sıvı, 5 gün istirahat'),
-('10000000001','dr.kaya',   -12,'10:00','Completed','Baş ağrısı ve çarpıntı şikayeti','Esansiyel hipertansiyon','Ramipril 5 mg günde 1 kez, tuz kısıtlaması, 1 ay sonra kontrol'),
-('10000000002','dr.yildiz', -20,'14:00','Completed','Sık tekrarlayan baş ağrısı','Gerilim tipi baş ağrısı','İbuprofen 400 mg gerektiğinde, düzenli uyku, ekran molaları'),
-('10000000002','dr.arslan',  -9,'11:00','Completed','Gözlerde yanma ve kuruluk','Kuru göz sendromu','Suni gözyaşı damlası günde 4 kez'),
-('10000000003','dr.celik',   -7,'15:30','Completed','Futbol sırasında ayak bileği burkulması','Ayak bileği burkulması (Evre 1)','Soğuk uygulama, elastik bandaj, 10 gün spor yapmama'),
-('10000000004','dr.demir',  -15,'09:00','Completed','Sık susama ve idrara çıkma','Tip 2 diabetes mellitus','Metformin 1000 mg günde 2 kez, 3 ay sonra HbA1c kontrolü'),
-('10000000005','dr.kaya',    -5,'13:30','Completed','Efor sırasında göğüs ağrısı','Stabil anjina şüphesi','Aspirin 100 mg günde 1 kez, efor testi planlandı'),
-('10000000006','dr.aydin',   -3,'10:30','Completed','Halsizlik ve çabuk yorulma','Demir eksikliği anemisi','Demir sülfat 80 mg günde 1 kez, 3 ay sonra kan sayımı'),
-('10000000007','dr.celik',  -18,'11:00','Completed','Bel ağrısı ve bacağa yayılan ağrı','Bel fıtığı şüphesi (L4-L5)','MR istendi, fizik tedavi, kas gevşetici'),
-('10000000008','dr.arslan', -14,'16:00','Completed','Uzağı görmekte zorluk','Miyopi (-1.75)','Gözlük reçetesi verildi, yıllık kontrol'),
-('10000000009','dr.sahin',  -10,'09:30','Completed','Kulak ağrısı ve ateş','Akut otitis media','Amoksisilin süspansiyon 7 gün, 10 gün sonra kontrol'),
-('10000000010','dr.sahin',   -4,'11:30','Completed','Rutin büyüme kontrolü','Sağlıklı çocuk izlemi','D vitamini 400 IU günlük, 6 ay sonra kontrol'),
-('10000000011','dr.yildiz', -22,'10:00','Completed','Zonklayıcı baş ağrısı ve ışık hassasiyeti','Migren','Sumatriptan 50 mg atak sırasında, ağrı günlüğü tutulması'),
-('10000000012','dr.demir',   -6,'14:30','Completed','Mide yanması ve bulantı','Gastrit','Pantoprazol 40 mg sabah aç karnına, baharatlı gıdalardan kaçınma'),
+('10000000001','dr.demir',  -30,'09:30','Completed','Cough and fever','Upper respiratory tract infection','Paracetamol 500 mg as needed, plenty of fluids, 5 days of rest'),
+('10000000001','dr.kaya',   -12,'10:00','Completed','Headache and palpitations','Essential hypertension','Ramipril 5 mg once daily, reduce salt intake, review in 1 month'),
+('10000000002','dr.yildiz', -20,'14:00','Completed','Frequent recurring headaches','Tension-type headache','Ibuprofen 400 mg as needed, regular sleep, screen breaks'),
+('10000000002','dr.arslan',  -9,'11:00','Completed','Burning and dryness in the eyes','Dry eye syndrome','Artificial tears 4 times daily'),
+('10000000003','dr.celik',   -7,'15:30','Completed','Ankle sprain while playing football','Ankle sprain (Grade 1)','Cold compress, elastic bandage, no sports for 10 days'),
+('10000000004','dr.demir',  -15,'09:00','Completed','Excessive thirst and frequent urination','Type 2 diabetes mellitus','Metformin 1000 mg twice daily, HbA1c check in 3 months'),
+('10000000005','dr.kaya',    -5,'13:30','Completed','Chest pain during exertion','Suspected stable angina','Aspirin 100 mg once daily, stress test scheduled'),
+('10000000006','dr.aydin',   -3,'10:30','Completed','Weakness and fatigue','Iron deficiency anemia','Ferrous sulfate 80 mg once daily, blood count in 3 months'),
+('10000000007','dr.celik',  -18,'11:00','Completed','Lower back pain radiating to the leg','Suspected lumbar disc herniation (L4-L5)','MRI requested, physiotherapy, muscle relaxant'),
+('10000000008','dr.arslan', -14,'16:00','Completed','Difficulty seeing at a distance','Myopia (-1.75)','Glasses prescription issued, annual check-up'),
+('10000000009','dr.sahin',  -10,'09:30','Completed','Ear pain and fever','Acute otitis media','Amoxicillin suspension for 7 days, review after 10 days'),
+('10000000010','dr.sahin',   -4,'11:30','Completed','Routine growth check','Healthy child follow-up','Vitamin D 400 IU daily, review in 6 months'),
+('10000000011','dr.yildiz', -22,'10:00','Completed','Throbbing headache and light sensitivity','Migraine','Sumatriptan 50 mg during attacks, keep a pain diary'),
+('10000000012','dr.demir',   -6,'14:30','Completed','Heartburn and nausea','Gastritis','Pantoprazole 40 mg every morning on an empty stomach, avoid spicy food'),
 -- Cancelled visits
-('10000000003','dr.kaya',    -2,'09:00','Cancelled','Hasta iptal etti',NULL,NULL),
-('10000000007','dr.yildiz',   2,'10:30','Cancelled','Hasta iptal etti',NULL,NULL),
+('10000000003','dr.kaya',    -2,'09:00','Cancelled','Cancelled by patient',NULL,NULL),
+('10000000007','dr.yildiz',   2,'10:30','Cancelled','Cancelled by patient',NULL,NULL),
 -- Upcoming visits (Scheduled)
-('10000000003','dr.celik',    1,'09:30','Scheduled','Ayak bileği kontrolü',NULL,NULL),
-('10000000004','dr.demir',    1,'09:00','Scheduled','Şeker takibi',NULL,NULL),
-('10000000011','dr.demir',    1,'10:00','Scheduled','Genel kontrol',NULL,NULL),
-('10000000012','dr.demir',    1,'10:30','Scheduled','Mide şikayeti kontrolü',NULL,NULL),
-('10000000008','dr.demir',    1,'11:00','Scheduled','Yorgunluk şikayeti',NULL,NULL),
-('10000000005','dr.kaya',     1,'13:30','Scheduled','Efor testi sonucu',NULL,NULL),
-('10000000001','dr.aydin',    3,'11:00','Scheduled','Yıllık kan tahlili sonuçları',NULL,NULL),
-('10000000006','dr.aydin',    2,'09:30','Scheduled','Kan sayımı kontrolü',NULL,NULL),
-('10000000002','dr.yildiz',   5,'14:00','Scheduled','Baş ağrısı kontrolü',NULL,NULL),
-('10000000011','dr.yildiz',   6,'11:00','Scheduled','Migren kontrolü',NULL,NULL),
-('10000000001','dr.kaya',     7,'10:00','Scheduled','Tansiyon kontrolü',NULL,NULL),
-('10000000009','dr.sahin',    4,'09:30','Scheduled','Kulak kontrolü',NULL,NULL),
-('10000000010','dr.sahin',    4,'10:00','Scheduled','Aşı takibi',NULL,NULL),
-('10000000008','dr.arslan',   8,'15:00','Scheduled','Gözlük kontrolü',NULL,NULL),
-('10000000012','dr.arslan',   9,'09:00','Scheduled','Göz kontrolü',NULL,NULL);
+('10000000003','dr.celik',    1,'09:30','Scheduled','Ankle follow-up',NULL,NULL),
+('10000000004','dr.demir',    1,'09:00','Scheduled','Blood sugar follow-up',NULL,NULL),
+('10000000011','dr.demir',    1,'10:00','Scheduled','General check-up',NULL,NULL),
+('10000000012','dr.demir',    1,'10:30','Scheduled','Stomach complaint follow-up',NULL,NULL),
+('10000000008','dr.demir',    1,'11:00','Scheduled','Fatigue complaint',NULL,NULL),
+('10000000005','dr.kaya',     1,'13:30','Scheduled','Stress test results',NULL,NULL),
+('10000000001','dr.aydin',    3,'11:00','Scheduled','Annual blood test results',NULL,NULL),
+('10000000006','dr.aydin',    2,'09:30','Scheduled','Blood count follow-up',NULL,NULL),
+('10000000002','dr.yildiz',   5,'14:00','Scheduled','Headache follow-up',NULL,NULL),
+('10000000011','dr.yildiz',   6,'11:00','Scheduled','Migraine follow-up',NULL,NULL),
+('10000000001','dr.kaya',     7,'10:00','Scheduled','Blood pressure check',NULL,NULL),
+('10000000009','dr.sahin',    4,'09:30','Scheduled','Ear check',NULL,NULL),
+('10000000010','dr.sahin',    4,'10:00','Scheduled','Vaccination follow-up',NULL,NULL),
+('10000000008','dr.arslan',   8,'15:00','Scheduled','Glasses check',NULL,NULL),
+('10000000012','dr.arslan',   9,'09:00','Scheduled','Eye check',NULL,NULL);
 
 -- Appointments (only for patients that have none yet, so re-running is harmless)
 INSERT IGNORE INTO appointments
@@ -164,7 +166,7 @@ WHERE NOT EXISTS (SELECT 1 FROM appointments a WHERE a.patient_id = p.id);
 
 -- Examination records for the completed demo visits
 INSERT IGNORE INTO medical_records (appointment_id, diagnosis, prescription, doctor_notes)
-SELECT a.id, v.diagnosis, v.prescription, CONCAT('Şikayet: ', v.notes)
+SELECT a.id, v.diagnosis, v.prescription, CONCAT('Complaint: ', v.notes)
 FROM tmp_visits v
 JOIN patients p     ON p.national_id = v.national_id
 JOIN users u        ON u.username    = v.doctor_user
@@ -180,7 +182,7 @@ DROP TEMPORARY TABLE tmp_visits;
 -- ---------------------------------------------------------------------
 -- 6. Quick check (shows how many rows each table has)
 -- ---------------------------------------------------------------------
-SELECT 'departments' AS tablo, COUNT(*) AS satir FROM departments
+SELECT 'departments' AS table_name, COUNT(*) AS row_count FROM departments
 UNION ALL SELECT 'users',           COUNT(*) FROM users
 UNION ALL SELECT 'doctors',         COUNT(*) FROM doctors
 UNION ALL SELECT 'patients',        COUNT(*) FROM patients
